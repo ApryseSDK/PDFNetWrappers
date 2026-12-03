@@ -12,6 +12,9 @@ include("../../LicenseKey/PHP/LicenseKey.php");
 // various types of barcodes from PDF documents.
 //
 // The Apryse SDK Barcode Module can be downloaded from http://dev.apryse.com/
+//
+// Barcodes can also be generated, i.e. stamped onto PDF pages as vector graphics,
+// with the core SDK alone; that does not need the Barcode Module (see GenerateBarcodes).
 //---------------------------------------------------------------------------------------
 
 function WriteTextToFile($outputFile, $text)
@@ -19,6 +22,32 @@ function WriteTextToFile($outputFile, $text)
 	$outfile = fopen($outputFile, "w");
 	fwrite($outfile, $text);
 	fclose($outfile);
+}
+
+//---------------------------------------------------------------------------------------
+// Barcode generation: stamps barcodes onto a PDF page as vector graphics. This is part of
+// the core SDK and does not need the Barcode Module.
+//---------------------------------------------------------------------------------------
+function GenerateBarcodes($output_path)
+{
+	echo(nl2br("Generating barcodes into barcodes_generated.pdf\n"));
+
+	$doc = new PDFDoc();
+	$page = $doc->PageCreate(new Rect(0.0, 0.0, 612.0, 792.0));
+	$doc->PagePushBack($page);
+
+	// A) Default options: a black barcode on a white background, fitted into the rectangle
+	Barcode::Stamp($page, Barcode::e_qr, "https://apryse.com", new Rect(72.0, 540.0, 252.0, 720.0));
+	Barcode::Stamp($page, Barcode::e_code128, "Apryse 128", new Rect(300.0, 580.0, 540.0, 680.0));
+	Barcode::Stamp($page, Barcode::e_ean13, "7123456789015", new Rect(72.0, 360.0, 288.0, 480.0));
+
+	// B) Custom options: a blank margin (quiet zone) around the barcode, and custom colors
+	$options = new BarcodeStampOptions();
+	$options->SetMargin(10.0)->SetBarcodeColor(new ColorPt(0.0, 0.0, 0.5))->SetBackgroundColor(new ColorPt(1.0, 1.0, 0.8));
+	Barcode::Stamp($page, Barcode::e_datamatrix, "Apryse DataMatrix", new Rect(360.0, 340.0, 540.0, 520.0), $options);
+
+	$doc->Save($output_path."barcodes_generated.pdf", SDFDoc::e_linearized);
+	$doc->Close();
 }
 
 function main()
@@ -36,6 +65,9 @@ function main()
 
 	// The location of the Barcode Module
 	PDFNet::AddResourceSearchPath("../../../PDFNetC/Lib/");
+
+	// Barcode generation, which does not need the Barcode Module
+	GenerateBarcodes($output_path);
 
 	if (!BarcodeModule::IsModuleAvailable()) {
 		echo(nl2br("\n"));

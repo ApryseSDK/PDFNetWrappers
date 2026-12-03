@@ -25,6 +25,9 @@ func init() {
 // various types of barcodes from PDF documents.
 //
 // The Apryse SDK Barcode Module can be downloaded from http://dev.apryse.com/
+//
+// Barcodes can also be generated, i.e. stamped onto PDF pages as vector graphics,
+// with the core SDK alone; that does not need the Barcode Module (see GenerateBarcodes).
 //---------------------------------------------------------------------------------------
 
 // Relative path to the folder containing test files.
@@ -49,6 +52,31 @@ func WriteTextToFile(outputFile string, text string) {
 
 //---------------------------------------------------------------------------------------
 
+//---------------------------------------------------------------------------------------
+// Barcode generation: stamps barcodes onto a PDF page as vector graphics. This is part of
+// the core SDK and does not need the Barcode Module.
+//---------------------------------------------------------------------------------------
+func GenerateBarcodes() {
+	fmt.Println("Generating barcodes into barcodes_generated.pdf")
+
+	doc := NewPDFDoc()
+	page := doc.PageCreate(NewRect(0.0, 0.0, 612.0, 792.0))
+	doc.PagePushBack(page)
+
+	// A) Default options: a black barcode on a white background, fitted into the rectangle
+	BarcodeStamp(page, BarcodeE_qr, "https://apryse.com", NewRect(72.0, 540.0, 252.0, 720.0))
+	BarcodeStamp(page, BarcodeE_code128, "Apryse 128", NewRect(300.0, 580.0, 540.0, 680.0))
+	BarcodeStamp(page, BarcodeE_ean13, "7123456789015", NewRect(72.0, 360.0, 288.0, 480.0))
+
+	// B) Custom options: a blank margin (quiet zone) around the barcode, and custom colors
+	options := NewBarcodeStampOptions()
+	options.SetMargin(10.0).SetBarcodeColor(NewColorPt(0.0, 0.0, 0.5)).SetBackgroundColor(NewColorPt(1.0, 1.0, 0.8))
+	BarcodeStamp(page, BarcodeE_datamatrix, "Apryse DataMatrix", NewRect(360.0, 340.0, 540.0, 520.0), options)
+
+	doc.Save(outputPath+"barcodes_generated.pdf", uint(SDFDocE_linearized))
+	doc.Close()
+}
+
 func TestBarcode(t *testing.T) {
 
     // The first step in every application using PDFNet is to initialize the
@@ -58,6 +86,9 @@ func TestBarcode(t *testing.T) {
 
     // The location of the Barcode Module
     PDFNetAddResourceSearchPath(modulePath)
+
+    // Barcode generation, which does not need the Barcode Module
+    GenerateBarcodes()
 
     if ! BarcodeModuleIsModuleAvailable() {
 
