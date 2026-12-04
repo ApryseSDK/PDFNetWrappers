@@ -18,6 +18,9 @@ from LicenseKey import *
 # various types of barcodes from PDF documents.
 #
 # The Apryse SDK Barcode Module can be downloaded from http://dev.apryse.com/
+#
+# Barcodes can also be generated, i.e. stamped onto PDF pages as vector graphics,
+# with the core SDK alone; that does not need the Barcode Module (see GenerateBarcodes).
 # --------------------------------------------------------------------------------------
 
 # Relative path to the folder containing the test files.
@@ -32,6 +35,30 @@ def WriteTextToFile(output_file, text):
     finally:
         f.close()
 
+# ---------------------------------------------------------------------------------------
+# Barcode generation: stamps barcodes onto a PDF page as vector graphics. This is part of
+# the core SDK and does not need the Barcode Module.
+# ---------------------------------------------------------------------------------------
+def GenerateBarcodes():
+    print("Generating barcodes into barcodes_generated.pdf")
+
+    doc = PDFDoc()
+    page = doc.PageCreate(Rect(0, 0, 612, 792))
+    doc.PagePushBack(page)
+
+    # A) Default options: a black barcode on a white background, fitted into the rectangle
+    Barcode.Stamp(page, Barcode.e_qr, "https://apryse.com", Rect(72, 540, 252, 720))
+    Barcode.Stamp(page, Barcode.e_code128, "Apryse 128", Rect(300, 580, 540, 680))
+    Barcode.Stamp(page, Barcode.e_ean13, "7123456789015", Rect(72, 360, 288, 480))
+
+    # B) Custom options: a blank margin (quiet zone) around the barcode, and custom colors
+    options = BarcodeStampOptions()
+    options.SetMargin(10).SetBarcodeColor(ColorPt(0, 0, 0.5)).SetBackgroundColor(ColorPt(1, 1, 0.8))
+    Barcode.Stamp(page, Barcode.e_datamatrix, "Apryse DataMatrix", Rect(360, 340, 540, 520), options)
+
+    doc.Save(output_path + "barcodes_generated.pdf", SDFDoc.e_linearized)
+    doc.Close()
+
 def main():
 
     # The first step in every application using PDFNet is to initialize the
@@ -41,6 +68,9 @@ def main():
 
     # The location of the Barcode Module
     PDFNet.AddResourceSearchPath("../../../PDFNetC/Lib/");
+
+    # Barcode generation, which does not need the Barcode Module
+    GenerateBarcodes()
 
     if not BarcodeModule.IsModuleAvailable():
 
