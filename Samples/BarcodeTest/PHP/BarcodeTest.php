@@ -36,12 +36,12 @@ function GenerateBarcodes($output_path)
 	$page = $doc->PageCreate(new Rect(0.0, 0.0, 612.0, 792.0));
 	$doc->PagePushBack($page);
 
-	// A) Default options: a black barcode on a white background, fitted into the rectangle
+	// A) Default options: a black barcode on a white background, with the quiet zones its type requires, fitted into the rectangle
 	Barcode::Stamp($page, Barcode::e_qr, "https://apryse.com", new Rect(72.0, 540.0, 252.0, 720.0));
 	Barcode::Stamp($page, Barcode::e_code128, "Apryse 128", new Rect(300.0, 580.0, 540.0, 680.0));
 	Barcode::Stamp($page, Barcode::e_ean13, "7123456789015", new Rect(72.0, 360.0, 288.0, 480.0));
 
-	// B) Custom options: a blank margin (quiet zone) around the barcode, and custom colors
+	// B) Custom options: a 10 point margin instead of the quiet zones, and custom colors
 	$options = new BarcodeStampOptions();
 	$options->SetMargin(10.0)->SetBarcodeColor(new ColorPt(0.0, 0.0, 0.5))->SetBackgroundColor(new ColorPt(1.0, 1.0, 0.8));
 	Barcode::Stamp($page, Barcode::e_datamatrix, "Apryse DataMatrix", new Rect(360.0, 340.0, 540.0, 520.0), $options);

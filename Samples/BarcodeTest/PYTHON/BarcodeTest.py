@@ -46,12 +46,12 @@ def GenerateBarcodes():
     page = doc.PageCreate(Rect(0, 0, 612, 792))
     doc.PagePushBack(page)
 
-    # A) Default options: a black barcode on a white background, fitted into the rectangle
+    # A) Default options: a black barcode on a white background, with the quiet zones its type requires, fitted into the rectangle
     Barcode.Stamp(page, Barcode.e_qr, "https://apryse.com", Rect(72, 540, 252, 720))
     Barcode.Stamp(page, Barcode.e_code128, "Apryse 128", Rect(300, 580, 540, 680))
     Barcode.Stamp(page, Barcode.e_ean13, "7123456789015", Rect(72, 360, 288, 480))
 
-    # B) Custom options: a blank margin (quiet zone) around the barcode, and custom colors
+    # B) Custom options: a 10 point margin instead of the quiet zones, and custom colors
     options = BarcodeStampOptions()
     options.SetMargin(10).SetBarcodeColor(ColorPt(0, 0, 0.5)).SetBackgroundColor(ColorPt(1, 1, 0.8))
     Barcode.Stamp(page, Barcode.e_datamatrix, "Apryse DataMatrix", Rect(360, 340, 540, 520), options)
